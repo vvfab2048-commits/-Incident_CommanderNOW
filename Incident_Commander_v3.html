@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incident Commander – เกมรับมือแรนซัมแวร์ (อิงงานวิจัย)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0ee;--surf:#fff;--ink:#12302b;--mut:#506560;--line:#cbd8d4;--g:#0b6e4f;--r:#c8102e;--y:#b7791f;--b:#1f4e8c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1917;--surf:#15282a;--ink:#e6f1ee;--mut:#8fa9a3;--line:#2a4440;--g:#3fd0a0;--r:#ff6a80;--y:#f2b84b;--b:#8cb8f0}}
+:root[data-theme="dark"]{--bg:#0d1917;--surf:#15282a;--ink:#e6f1ee;--mut:#8fa9a3;--line:#2a4440;--g:#3fd0a0;--r:#ff6a80;--y:#f2b84b;--b:#8cb8f0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 "Noto Sans Thai",Tahoma,sans-serif}
+main{max-width:760px;margin:0 auto;padding:0 16px 50px}
+h1,h2,.big{font-family:Prompt,"Noto Sans Thai",sans-serif}
+h1{font-size:clamp(26px,6vw,40px);margin:34px 0 4px;line-height:1.25}
+.lead{color:var(--mut);margin:0 0 14px;max-width:60ch}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.hud small{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.chain{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.chain span{font-size:11px;line-height:1.3;text-align:center;padding:6px 2px;border-radius:6px;background:var(--line);color:var(--mut);min-height:40px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.chain span.hit{background:var(--r);color:#fff;font-weight:500}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:14px}
+.phase{font-size:13px;color:var(--b);font-weight:500}
+.card h2{font-size:20px;margin:4px 0 8px;line-height:1.4}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.ch{display:grid;gap:10px;margin-top:16px}
+.c{all:unset;cursor:pointer;display:block;border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:var(--bg);font-size:15px;line-height:1.6}
+.c:hover{border-color:var(--ink)}
+.c:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.c.best{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--surf))}
+.c.bad{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,var(--surf))}
+.fb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.ev{margin-top:8px;font-size:14px;color:var(--mut)}
+.res{font-weight:500}
+.chip{display:inline-block;font-size:12px;padding:1px 9px;border-radius:10px;border:1px solid currentColor;margin-right:6px;font-weight:500}
+.g1{color:var(--g)}.g2{color:var(--b)}
+a{color:var(--b)}
+.btn{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);padding:9px 22px;border-radius:8px;margin-top:14px;display:inline-block;font-weight:500}
+.big{font-size:48px;font-weight:700;line-height:1.1}
+.rv{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
+.rv li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.rv li:last-child{border:0}
+.up{color:var(--g)}.dn{color:var(--r)}
+.fine{font-size:13px;color:var(--mut);margin-top:16px}
+.imp{margin-top:14px;font-size:15px}
+.st{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin-top:10px;color:var(--mut)}
+.st.cur{border-left-color:var(--r);color:var(--ink)}
+.st b{color:var(--ink)}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.bars label{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:2px}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--g);transition:width .2s}
+.cards{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cdb{all:unset;cursor:pointer;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.cdb:hover:not(:disabled){border-color:var(--ink)}
+.cdb:disabled{opacity:.45;cursor:not-allowed}
+.cdb.on{border-color:var(--b);color:var(--b)}
+.cdb:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.c.off{opacity:.35;text-decoration:line-through;pointer-events:none}
+.evt{margin-top:10px;padding:8px 12px;border-radius:8px;border:1px dashed var(--y);background:color-mix(in srgb,var(--y) 12%,var(--surf));font-size:14px}
+.card.boss{border:2px solid var(--r)}
+.rk{font:700 72px/1 Prompt,sans-serif;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--bg);border-radius:8px;padding:8px;font-size:12px;color:var(--mut);line-height:1.4}
+.stats b{display:block;font-size:18px;color:var(--ink)}
+.meds{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.md{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;color:var(--mut);opacity:.5;filter:grayscale(1);line-height:1.4}
+.md.on{opacity:1;filter:none;border-color:var(--y)}
+.md span{font-size:22px}.md b{display:block;color:var(--ink);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;z-index:9;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.show{opacity:1}
+.hrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.snd{all:unset;cursor:pointer;font-size:16px;padding:0 4px;line-height:1.2}
+.snd:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.ecg{display:block;width:100%;height:20px;margin-bottom:2px;--bt:1.3s}
+.ecg polyline{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:60 40;animation:ecg var(--bt) linear infinite}
+.ecg.flat polyline{animation:none;stroke-dasharray:none}
+@keyframes ecg{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0}
+.fx.bad{background:radial-gradient(circle,transparent 40%,color-mix(in srgb,var(--r) 55%,transparent));animation:fl .6s ease-out}
+.fx.good{background:radial-gradient(circle,transparent 45%,color-mix(in srgb,var(--g) 40%,transparent));animation:fl .6s ease-out}
+.fx.heal{background:radial-gradient(circle,transparent 45%,color-mix(in srgb,var(--b) 40%,transparent));animation:fl .6s ease-out}
+.fx.crit{box-shadow:inset 0 0 90px 10px color-mix(in srgb,var(--r) 60%,transparent);animation:crit 1.2s ease-in-out infinite}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+@keyframes crit{0%,100%{opacity:.15}50%{opacity:.9}}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.glitch{animation:gl .5s steps(2)}
+@keyframes gl{0%,100%{text-shadow:none}25%{text-shadow:3px 0 var(--r),-3px 0 var(--b)}50%{text-shadow:-3px 0 var(--r),3px 0 var(--b);transform:translateX(2px)}75%{text-shadow:2px 0 var(--r),-2px 0 var(--b)}}
+.pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font:700 34px Prompt,sans-serif;z-index:9;pointer-events:none;animation:pp 1.2s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pop.g{color:var(--g)}.pop.r{color:var(--r)}
+@keyframes pp{0%{opacity:0;margin-top:20px}15%{opacity:1}100%{opacity:0;margin-top:-70px}}
+.term{background:#06130f;color:#37f59b;font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;border:1px solid #14523a;border-radius:8px;padding:8px 10px;margin:0 0 10px;min-height:48px;position:relative;overflow:hidden}
+.term::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.term small{display:block;color:#7fb8a0;font-size:11px;margin-bottom:2px}
+.cur{animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.blink{animation:bl .8s steps(2) infinite;color:var(--r)}
+.alarm{height:8px;margin:-22px -22px 14px;border-radius:12px 12px 0 0;background:repeating-linear-gradient(45deg,var(--r) 0 14px,#111 14px 28px);background-size:40px 40px;animation:al 1s linear infinite}
+@keyframes al{to{background-position:40px 0}}
+.card.boss{box-shadow:0 0 0 1px var(--r),0 0 22px color-mix(in srgb,var(--r) 35%,transparent)}
+.ebd{display:grid;gap:8px;margin-top:12px}
+.ei{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);font-size:14px;line-height:1.55;position:relative}
+.ei .ic{font-size:20px}.ei .pn{position:absolute;right:8px;top:4px;opacity:0;transform:rotate(25deg) scale(.4);transition:.2s}
+.ei[aria-pressed=true]{border-color:var(--b);background:color-mix(in srgb,var(--b) 14%,var(--surf))}
+.ei[aria-pressed=true] .pn{opacity:1;transform:rotate(25deg) scale(1)}
+.ei:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.ei.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--surf))}
+.ei.no{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,var(--surf))}
+.ei.miss{border:1px dashed var(--y)}.ei.dim{opacity:.55}
+.c.sel{border-color:var(--b);background:color-mix(in srgb,var(--b) 14%,var(--surf))}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.bar.lg{height:14px;margin:14px 0}
+.stripe{background:repeating-linear-gradient(45deg,var(--g) 0 10px,color-mix(in srgb,var(--g) 55%,transparent) 10px 20px)!important;background-size:28px 28px;animation:al .6s linear infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.chain span,.bar i,.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Incident Commander</h1>
+<p class="lead">คุณคือหัวหน้าทีมรับมือเหตุการณ์ของโรงพยาบาลสมมติ ผู้โจมตีจะเดินหน้าไปตามขั้น Kill Chain ทุกครั้งที่คุณเลือกผิด ตัดสินใจให้ถูกและทันเวลาเพื่อหยุดเขา พร้อมรักษา System Health ของโรงพยาบาลให้รอด ทุกเฉลยมีแหล่งอ้างอิง</p>
+<div class="hud" id="hud" hidden><div class="hrow"><small id="hs"></small><button class="snd" id="sn" aria-label="เปิดหรือปิดเสียงเอฟเฟกต์">🔇</button></div>
+<div class="bars"><div><label><span>🏥 System Health</span><b id="hv"></b></label><svg class="ecg" id="ecg" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true"><polyline pathLength="100" points="0,10 120,10"/></svg><div class="bar"><i id="hf"></i></div></div><div><label><span>⏱ เวลา</span><b id="tt"></b></label><div class="bar"><i id="tf"></i></div></div></div>
+<div class="chain" id="chain"></div><small id="ms" style="margin:6px 0 0"></small></div>
+<div class="fx" id="fx" aria-hidden="true"></div><div class="fx" id="cr" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="stage"></div>
+</main>
+<script>
+(function(){
+var K=["Recon","Delivery","Exploit","Install","C2","Actions"];
+var G={1:["g1","งานวิจัย/รายงานอิสระ"],2:["g2","มาตรฐาน/กรอบ"]};
+var HU="https://securityandtechnology.org/wp-content/uploads/2020/07/lm-white-paper-intel-driven-defense.pdf",NA="https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/";
+var S=[
+["ผู้โจมตีรวบรวมข้อมูลเป้าหมาย เช่น พนักงาน ระบบ และช่องทางที่เปิดสู่ภายนอก ยังไม่มีการเจาะระบบ จึงยังไม่มีความเสียหายโดยตรง แต่เขารู้ว่าจะโจมตีทางไหนในขั้นต่อไป",HU,"Hutchins et al. และสไลด์ 14"],
+["ผู้โจมตีส่งตัวอันตราย (payload) มาถึงคุณทางอีเมล SMS หรือช่องทางอื่น เช่น RDP หากยังไม่มีใครเปิดหรือทำตาม ก็ยังไม่เกิดความเสียหาย แต่ถ้ามี จะเข้าสู่ขั้นเจาะระบบ",HU,"Hutchins et al. และสไลด์ 7, 14"],
+["ผู้โจมตียึดเครื่องแรกได้สำเร็จโดยใช้ช่องโหว่ กรณี WannaCry รายงาน NAO พบว่าทุกองค์กรที่ติดเชื้อใช้ Windows ที่ไม่ได้แพตช์หรือไม่รองรับแล้ว",NA,"NAO (2017) และสไลด์ 14, 15"],
+["มัลแวร์ถูกติดตั้งอยู่ในระบบแล้ว อาจเป็นโทรจัน รูทคิต หรือแบบที่ไม่เขียนไฟล์ลงดิสก์ ทำให้ตรวจพบยากและอยู่ในระบบได้นาน (รายละเอียดประเภทมัลแวร์มาจากสไลด์ ยังไม่ได้ตรวจกับงานวิจัย)","","สไลด์ 11, 14"],
+["ผู้โจมตีควบคุมเครื่องจากระยะไกลและเคลื่อนไปยังเครื่องอื่นในเครือข่ายได้ (Lateral Movement) ต้องแยกเครือข่ายเฉพาะส่วนที่ได้รับผลกระทบอย่างรวดเร็ว (รายละเอียดมาจากสไลด์ ยังไม่ได้ตรวจกับงานวิจัย)","","สไลด์ 14, 26"],
+["ผู้โจมตีบรรลุเป้าหมาย เช่น เข้ารหัสไฟล์เรียกค่าไถ่ ขโมยข้อมูล หรือก่อกวนระบบ กรณี WannaCry จริง NAO พบว่ากระทบอย่างน้อย 81 จาก 236 trust ในอังกฤษ ราว 34% ถูกรบกวน และมีการยกเลิกนัดหมายกับการผ่าตัดนับพันรายการ แต่ NHS Digital ไม่เชื่อว่าข้อมูลผู้ป่วยถูกขโมย ส่วนการรีดไถสองชั้น (Double Extortion) มาจากสไลด์ 9 ที่ยังไม่ได้ตรวจหลักฐาน",NA,"NAO (2017) และสไลด์ 9, 14"]];
+var R=[
+{p:"ฟิชชิง · ขั้น Delivery",g:1,h:"อีเมลปลอมถึงพนักงานการเงิน",d:"มีอีเมลอ้างว่าเป็นฝ่าย IT ขอรหัสผ่าน องค์กรควรมีมาตรการหลักอะไรรับมือฟิชชิง?",
+o:["จัดบรรยายอบรมปีละครั้ง แล้วถือว่าเพียงพอ","ติดคำเตือนบนอีเมลน่าสงสัย เปิดช่องให้พนักงานรายงานง่าย และใช้ MFA","ไม่ต้องทำอะไรเพิ่ม เพราะเป็นความรับผิดชอบของผู้ใช้"],b:1,
+n:["การทดลองใหญ่หลายชิ้นพบว่าการอบรมอย่างเดียวให้ผลน้อย","ผู้โจมตีถูกหยุดที่ขั้นนี้","ไม่มีหลักฐานรองรับ และปล่อยความเสี่ยงให้ผู้ใช้ทั้งหมด"],
+e:"งาน ETH Zurich (ราว 14,000 คน นาน 15 เดือน) สนับสนุนคำเตือนบนอีเมล และพบว่าการรายงานโดยพนักงานช่วยตรวจพบเร็ว ส่วนการฝึกแบบฝังตัวไม่ได้ผลชัดและอาจมีผลข้างเคียง งานที่ UC San Diego Health (19,500 คน) ก็ได้ผลทำนองเดียวกัน",
+r:[["Lain et al.","https://arxiv.org/pdf/2112.07498"],["UCSD Health","https://today.ucsd.edu/story/cybersecurity-training-programs-dont-prevent-employees-from-falling-for-phishing-scams"]]},
+{p:"บัญชีผู้ใช้ · ขั้น Delivery/Exploit",g:1,h:"รหัสผ่านพนักงานรั่วไหลแล้ว",d:"ผู้โจมตีมีรหัสผ่านที่ถูกต้องของพนักงานคนหนึ่ง มาตรการใดลดความเสี่ยงบัญชีถูกยึดได้มากที่สุด?",
+o:["บังคับเปลี่ยนรหัสผ่านทุกเดือน","เปิด MFA โดยเฉพาะแบบแอปยืนยันตัวตน","ใช้ MFA แบบ SMS เท่านั้น"],b:1,
+n:["งานที่ค้นไม่ได้ทดสอบข้อนี้ จึงไม่มีหลักฐานรองรับจากรอบนี้","ผู้โจมตีเข้าบัญชีไม่ได้","ดีกว่าไม่มี MFA แต่ในการศึกษานี้ แอปให้ผลดีกว่า SMS"],
+e:"การศึกษาผู้ใช้ Microsoft พบว่า MFA ลดความเสี่ยงบัญชีถูกยึดราว 99.22% และราว 98.56% ในกรณีรหัสรั่ว แอปยืนยันตัวตนดีกว่า SMS ข้อจำกัด: เป็นการศึกษาเชิงสังเกตจากแพลตฟอร์มของผู้ให้บริการเอง",
+r:[["Meyer et al.","https://www.microsoft.com/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/"]]},
+{p:"การแพตช์ · ขั้น Exploitation",g:1,h:"ช่องโหว่ Critical ที่ยังไม่ได้อุด",d:"มีแพตช์อุดช่องโหว่ระดับ Critical มา 2 เดือนแล้ว แต่เครื่องในโรงพยาบาลยังไม่ได้อัปเดต ควรทำอย่างไร?",
+o:["รอรอบบำรุงรักษาประจำปี","ให้แพตช์ Critical ก่อน ทดสอบใน Staging แล้วติดตั้ง","ปล่อยไว้ เพราะเครื่องไม่ได้ต่ออินเทอร์เน็ตโดยตรง"],b:1,
+n:["เสี่ยงซ้ำรอยกรณี NHS","มัลแวร์ใช้ช่องโหว่นี้ไม่ได้","ไม่ปลอดภัย เพราะมัลแวร์เข้าทางอื่นและแพร่ในเครือข่ายภายในได้"],
+e:"รายงานสอบสวนของ NAO พบว่าทุกองค์กรที่ติด WannaCry ใช้ Windows ที่ไม่ได้แพตช์หรือไม่รองรับแล้ว และเป็นการโจมตีที่ค่อนข้างไม่ซับซ้อน ซึ่งป้องกันได้ด้วยแนวปฏิบัติพื้นฐาน กระทบอย่างน้อย 81 จาก 236 trust (ระยะ 24-72 ชั่วโมงเป็นเกณฑ์จากสไลด์ ไม่ใช่จากรายงานนี้)",
+r:[["NAO (2017)","https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/"]]},
+{p:"การป้องกันหลายชั้น · ขั้น Install/C2",g:2,h:"งบจำกัด ลงทุนที่ใด?",d:"ผู้โจมตีผ่านมาได้แล้วหลายขั้น คุณควรออกแบบการป้องกันอย่างไรให้โอกาสตัดห่วงโซ่มากที่สุด?",
+o:["ไฟร์วอลล์ขอบเครือข่ายอย่างเดียว","วางมาตรการหลายขั้น เช่น กรองอีเมล แพตช์ EDR และการตรวจจับ","รอถูกโจมตีก่อน แล้วค่อยกู้คืน"],b:1,
+n:["จุดเดียวถูกอ้อมได้ง่าย","ผู้โจมตีถูกหยุด","ความเสียหายเกิดแล้ว"],
+e:"Hutchins et al. เสนอว่าหยุดผู้โจมตีได้เพียงขั้นเดียวก็ทำลายห่วงโซ่แล้ว จึงควรมีมาตรการหลายขั้น หลักการนี้เป็นกรอบแนวคิด ไม่ใช่ผลการทดลอง และต้นฉบับมี 7 ขั้น ส่วนสไลด์ใช้ 6 ขั้น",
+r:[["Hutchins et al. (2011)","https://securityandtechnology.org/wp-content/uploads/2020/07/lm-white-paper-intel-driven-defense.pdf"]]},
+{p:"แผนรับมือเหตุการณ์ · ขั้น C2",g:1,h:"ใครเป็นผู้นำการตอบสนอง?",d:"โรงพยาบาลมีแผน Incident Response เป็นเอกสาร แต่เกิดเหตุขึ้นแล้ว ไม่มีใครแน่ใจว่าใครต้องนำ ก่อนหน้านี้ควรทำอะไร?",
+o:["เก็บแผนเข้าแฟ้มไว้ใช้เมื่อเกิดเหตุ","ซ้อมแผนด้วย Tabletop Exercise และกำหนดผู้นำกับช่องทางสื่อสารให้ชัด","แก้แผนเฉพาะเมื่อเกิดเหตุจริง"],b:1,
+n:["ไม่ซ้อม ไม่รู้ว่าใช้ได้จริงไหม","ทีมตอบสนองได้เร็วและเป็นระบบ","รอให้เสียหายก่อนจึงปรับ"],
+e:"NAO พบว่ากรณี WannaCry หน่วยงานมีแผนตอบสนองแต่ไม่ได้ทดสอบในระดับท้องถิ่น และไม่ได้ซ้อมรับมือการโจมตีระดับชาติ จึงไม่ชัดเจนว่าใครนำและมีปัญหาการสื่อสาร",
+r:[["NAO (2017)","https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/"]]},
+{p:"กักกัน → กำจัด → กู้คืน · ขั้น Actions",g:2,h:"เซิร์ฟเวอร์ถูกเข้ารหัสแล้ว",d:"ไฟล์ผู้ป่วยถูกเข้ารหัส ลำดับใดสอดคล้องกับแนวปฏิบัติมากที่สุด?",
+o:["กู้จาก Backup ทันทีเข้าเครือข่ายหลัก แล้วค่อยหาสาเหตุ","กักกันไม่ให้ลาม เก็บหลักฐาน กำจัดต้นเหตุ แล้วกู้จาก Backup ที่ตรวจแล้ว และติดตามต่อ","ปิดทุกเครื่องในองค์กรทันทีโดยไม่ประเมิน"],b:1,
+n:["อาจกู้ทับช่องโหว่เดิมและติดซ้ำ","ความเสียหายถูกจำกัดและกู้คืนได้อย่างปลอดภัย","กระทบบริการจำเป็นและทำลายหลักฐาน"],
+e:"แนวทางของ NIST และกรอบ SANS แยกการกักกัน กำจัด และกู้คืนออกจากกัน โดยการกู้คืนควรใช้ Backup ที่สะอาด ตรวจสอบ และเฝ้าติดตามใกล้ชิด ส่วนการเก็บหลักฐานใน RAM เป็นเนื้อหาจากสไลด์ที่ยังไม่ได้ตรวจเพิ่ม",
+r:[["NIST SP 800-61","https://csrc.nist.gov/projects/incident-response"],["HHS: Incident Response","https://www.hhs.gov/sites/default/files/incident-response.pdf"]]},
+{p:"บทเรียนหลังเหตุการณ์",g:2,h:"สรุปเหตุการณ์",d:"เหตุการณ์จบแล้ว ควรสรุปอย่างไรให้ลดโอกาสเกิดซ้ำ?",
+o:["หาคนที่คลิกลิงก์แล้วจบเรื่อง","วิเคราะห์ Root Cause บันทึกบทเรียน แล้วนำไปปรับนโยบายและการป้องกัน","ปิดเคสโดยไม่เขียนรายงาน"],b:1,
+n:["ไม่แก้ปัญหาเชิงระบบ","บทเรียนถูกนำไปปรับปรุงองค์กร","สูญเสียโอกาสเรียนรู้"],
+e:"NIST SP 800-61 Rev.3 วางให้บทเรียนจากทุกกิจกรรมถูกนำเข้าสู่ขั้น Improvement เพื่อปรับปรุงการเตรียมความพร้อมและกิจกรรมอื่นต่อไป",
+r:[["NIST SP 800-61 Rev.3","https://csrc.nist.gov/projects/incident-response"]]}];
+var BOSS=[
+{x:1,p:"👹 BOSS 1/3 · Double Extortion",g:2,h:"ผู้โจมตีขู่ปล่อยข้อมูลผู้ป่วย",d:"นอกจากเข้ารหัสไฟล์ ผู้โจมตียังอ้างว่าขโมยข้อมูลไปและขู่ประกาศหากไม่จ่าย ควรทำอะไรก่อน?",
+o:["จ่ายทันทีเพื่อให้จบเร็วที่สุด","กักกันระบบ ตรวจสอบว่าข้อมูลใดถูกเข้าถึงจริง และประสานผู้เกี่ยวข้องตามแผนและกฎหมาย","แถลงต่อสาธารณะว่าไม่มีข้อมูลรั่วไหลโดยไม่ตรวจสอบ"],b:1,
+n:["ไม่มีหลักประกันว่าผู้โจมตีจะลบหรือไม่ปล่อยข้อมูล","ประเมินความเสียหายจากหลักฐานจริงก่อนตัดสินใจและสื่อสาร","คำแถลงที่ไม่มีหลักฐานเสี่ยงเสียความเชื่อมั่นเมื่อพบว่าผิด"],
+e:"แนวทาง NIST SP 800-61 เน้นการวิเคราะห์ ประเมินผลกระทบ และประสานงานกับผู้เกี่ยวข้อง ส่วนการจ่ายหรือไม่จ่ายเป็นการตัดสินใจเชิงนโยบายที่ต้องให้ผู้บริหารและฝ่ายกฎหมายร่วมพิจารณา (ด่านบอสเป็นสถานการณ์สมมติ อิงหลักการของกรอบ ไม่ใช่ผลการทดลอง)",r:[["NIST SP 800-61","https://csrc.nist.gov/projects/incident-response"]]},
+{x:1,p:"👹 BOSS 2/3 · Backup ถูกเข้ารหัส",g:2,h:"Backup ถูกเข้ารหัสไปด้วย",d:"ผู้โจมตีเข้ารหัสเซิร์ฟเวอร์ Backup ที่ต่อในเครือข่ายเดียวกันด้วย แผนสำรองแบบใดช่วยได้มากที่สุด?",
+o:["ใช้ Backup ชุดเดียวบนเครือข่ายหลัก เพราะจัดการง่าย","เก็บสำเนาแยกจากเครือข่ายหลัก และทดสอบกู้คืนเป็นประจำ","เชื่อว่า Backup ใช้ได้โดยไม่ต้องทดสอบ"],b:1,
+n:["ถูกเข้ารหัสไปพร้อมกันได้","มีสำเนาสะอาดให้กู้ และรู้ว่ากู้ได้จริง","ไม่ทดสอบก็ไม่รู้ว่ากู้ได้จริงตอนฉุกเฉิน"],
+e:"แนวทาง NIST และ HHS เน้นการกู้คืนจาก Backup ที่สะอาดและตรวจสอบแล้ว ส่วนการแยกสำเนาออกจากเครือข่ายหลักและซ้อมกู้คืนเป็นแนวปฏิบัติทั่วไป ยังไม่ได้ตรวจกับงานวิจัยในรอบนี้",r:[["NIST SP 800-61","https://csrc.nist.gov/projects/incident-response"],["HHS: Incident Response","https://www.hhs.gov/sites/default/files/incident-response.pdf"]]},
+{x:1,p:"👹 BOSS 3/3 · บริการผู้ป่วยต้องเดินต่อ",g:1,h:"ระบบหลักล่ม ผู้ป่วยยังรออยู่",d:"ระบบเวชระเบียนใช้ไม่ได้ ขณะที่ห้องฉุกเฉินและ ICU ต้องทำงานต่อ ควรทำอย่างไร?",
+o:["หยุดให้บริการทุกแผนกจนกว่าระบบจะกลับมา","เปิดขั้นตอนสำรองแบบกระดาษ จัดลำดับกู้ระบบที่สำคัญต่อชีวิตก่อน และสื่อสารกับทีมต่อเนื่อง","ให้แต่ละแผนกแก้ปัญหาเองโดยไม่ประสานกัน"],b:1,
+n:["กระทบผู้ป่วยวิกฤตโดยไม่จำเป็น","บริการจำเป็นเดินต่อได้ ขณะกู้ระบบตามลำดับความสำคัญ","สับสนและซ้ำซ้อน คล้ายปัญหาการสื่อสารที่ NAO พบ"],
+e:"NAO พบว่ากรณี WannaCry มีการยกเลิกนัดหมายและการรักษาจำนวนมาก และมีปัญหาการสื่อสาร ส่วนขั้นตอนสำรองและการจัดลำดับกู้คืนเป็นหลักการของแผนความต่อเนื่อง ไม่ใช่ข้อค้นพบเฉพาะของรายงาน",r:[["NAO (2017)",NA]]}];
+var HK=[["กำลังส่งอีเมลปลอมถึงฝ่ายการเงิน หวังให้ใครสักคนกรอกรหัสผ่าน…","อีเมลถูกติดป้ายเตือนและมีคนรายงาน ต้องเปลี่ยนวิธี","มีคนกรอกรหัสผ่านแล้ว ได้ตั๋วเข้าประตูหน้า"],
+["ได้รหัสผ่านที่รั่วมา ลองล็อกอินบัญชีพยาบาล…","ติด MFA ขอรหัสยืนยัน เข้าไม่ได้ ต้องหาช่องอื่น","ไม่มีด่านที่สอง เข้าบัญชีได้แล้ว"],
+["สแกนหาเครื่องที่ยังไม่ได้แพตช์ช่องโหว่ Critical…","ช่องโหว่ถูกอุดแล้ว เครื่องนี้ไม่เปิดให้ผ่าน","เครื่องนี้ยังเก่า ใช้ช่องโหว่เดิมเข้าไปได้ทันที"],
+["ลองอ้อมการป้องกันทีละชั้น…","เจอการป้องกันหลายชั้น ทุกทางตันหมด","ป้องกันจุดเดียว อ้อมได้ง่ายกว่าที่คิด"],
+["รอให้ทีมสับสนว่าใครต้องนำ แล้วค่อยเคลื่อนไหว…","ทีมนี้ซ้อมมาแล้ว ไม่มีช่องให้ฉวย","ไม่มีใครรู้ว่าต้องทำอะไร ฉันมีเวลาเพิ่ม"],
+["เริ่มเข้ารหัสไฟล์ผู้ป่วยและลามไปเครื่องอื่น…","ถูกกักกันเป็นส่วน ๆ ลามต่อไม่ได้","กู้ทับทั้งที่ฉันยังอยู่ในระบบ ฉันเข้าได้เหมือนเดิม"],
+["รอดูว่าพวกเขาจะเรียนรู้อะไรบ้าง…","เขียนบทเรียนและปรับนโยบาย ครั้งหน้าจะยากขึ้นมาก","ไม่มีใครหาสาเหตุ ฉันจะกลับมาทางเดิม"]];
+var HKB=[["ขโมยข้อมูลไว้แล้ว ขู่ประกาศถ้าไม่จ่าย…","ถูกตรวจสอบก่อนตัดสินใจ ไม่ตกหลุมพราง","กดดันสำเร็จ ฝ่ายบริหารเริ่มลังเล"],["เข้ารหัส Backup ด้วย จะได้ไม่มีทางกู้…","เจอสำเนาแยกที่เข้าไม่ถึง แผนฉันพัง","Backup ถูกเข้ารหัสหมด ไม่มีทางออก"],["ระบบหลักล่มแล้ว ดูซิว่าจะประคองผู้ป่วยได้ไหม…","ขั้นตอนสำรองทำงาน บริการไม่หยุด","ทุกแผนกชะงัก ความโกลาหลคืออาวุธของฉัน"]];
+var BD={ev:1,p:"🧩 Evidence Board · วิเคราะห์หลักฐาน",h:"ปักหมุดหลักฐาน แล้วสรุปว่าผู้โจมตีอยู่ขั้นไหน",hk:["ทิ้งร่องรอยไว้หลายจุด หวังให้ใครสักคนสับสนกับสัญญาณหลอก…","นักสืบมือฉมัง เห็นร่องรอยหลักของฉันแล้ว","ยังมองข้ามร่องรอยสำคัญ ฉันซ่อนต่อได้"],
+it:[["📧","อีเมลจากโดเมนเลียนแบบ it-helpdesk@hosp1tal-secure.example ขอให้ยืนยันรหัสผ่าน",1],["🔐","บัญชีพยาบาลล็อกอินตี 3 จาก IP ต่างประเทศ หลังมีคำขอ MFA ซ้ำหลายครั้ง",1],["⚙️","เครื่องแผนกรังสีรัน PowerShell แบบเข้ารหัสคำสั่ง และมี Scheduled Task ใหม่ที่ไม่มีใครสร้าง",1],["📡","เครื่องภายในส่งข้อมูลก้อนเล็กไปโดเมนที่ไม่เคยพบ ทุก 60 วินาทีอย่างสม่ำเสมอ",1],["🛠️","ผู้ดูแลระบบติดตั้งแพตช์ประจำเดือนตามกำหนด",0],["⌨️","พนักงานพิมพ์รหัสผ่านผิด 1 ครั้ง แล้วล็อกอินสำเร็จ",0],["🔎","เครื่องสแกนช่องโหว่ภายในที่ได้รับอนุมัติ ทำงานตามตารางประจำสัปดาห์",0]],
+o:["Delivery (ส่งตัวอันตราย)","Install (ติดตั้งมัลแวร์)","C2 (ควบคุมจากระยะไกล)"],b:2,
+e:"หลักฐานที่ไกลที่สุดในห่วงโซ่คือการส่งสัญญาณซ้ำเป็นจังหวะไปยังปลายทางที่ไม่รู้จัก ซึ่งสอดคล้องกับขั้น C2 ส่วนอีเมลหลอก การล็อกอินผิดปกติ และงานตั้งเวลาที่ไม่มีเจ้าของ อธิบายขั้นก่อนหน้า (Delivery ถึง Install) ส่วนอีก 3 รายการเป็นกิจกรรมปกติหรือได้รับอนุมัติ จึงเป็นสัญญาณรบกวน (หลักฐานและสถานการณ์เป็นตัวอย่างสมมติ ใช้แนวคิดการจับคู่ตัวบ่งชี้กับขั้นของ Kill Chain ตาม Hutchins et al. ไม่ใช่ข้อมูลจากเหตุการณ์จริง)",r:[["Hutchins et al. (2011)",HU]]};
+var MS=[{id:"speed",t:"ความเร็วคือเกราะ",d:"ตอบถูกภายใน 8 วินาทีอย่างน้อย 4 ข้อ",f:function(){return fastN>=4}},{id:"frugal",t:"มือเปล่า",d:"ใช้ไพ่ไม่เกิน 1 ใบทั้งเกม",f:function(){return usedN<=1}},{id:"streak",t:"ไม่สะดุด",d:"ทำคอมโบสูงสุดตั้งแต่ 6 ขึ้นไป",f:function(){return mc>=6}},{id:"wall",t:"กำแพงเหล็ก",d:"ไม่ให้ผู้โจมตีเดินเกิน 1 ขั้น",f:function(){return adv<=1}},{id:"clean",t:"สะอาดหมดจด",d:"หลังสแกน ไม่เหลือร่องรอยซ่อนเลย",f:function(){return hid===0}},{id:"slayer",t:"ปราบบอสเด็ดขาด",d:"ตอบถูกครบ 3 ช่วงของบอส",f:function(){return bk===3}}];
+var CD=[["🔍","ตัดตัวเลือกผิด 1 ข้อ"],["⏳","เวลา +10 วิ"],["🛡️","โล่กันความเสียหายครั้งถัดไป"],["🧯","Isolate ถอยผู้โจมตี 1 ขั้น"],["💉","Hot Patch Health +20"],["🔬","Forensics ล้างร่องรอยซ่อน"]];
+var EV=[{m:"🩺 เจ้าหน้าที่ IT ลาป่วยกะทันหัน เวลาตัดสินใจรอบนี้ลดลง 5 วินาที",t:-5},{m:"📦 ผู้ให้บริการส่งแพตช์ฉุกเฉินมาให้ System Health ฟื้น +10",h:10},{m:"📰 สื่อโทรมาสอบถามเรื่องระบบขัดข้อง ความเชื่อมั่นลด System Health −8",h:-8},{m:"🎁 ทีมเคยซ้อมสถานการณ์คล้ายกันไว้ ได้ไพ่คำสั่งเพิ่ม 1 ใบ",c:1},{m:"☕ ทีมประสานงานได้ดี เวลาตัดสินใจรอบนี้เพิ่ม 5 วินาที",t:5}];
+var AD={combo:["🔥","คอมโบ 5","ตอบถูกติดกัน 5 ข้อ"],fast:["⚡","ตอบไว","ตอบถูกภายใน 5 วินาที"],clean:["🛡️","ไร้รอยขีดข่วน","ผู้โจมตีไม่ได้ก้าวเดินเลย"],nocard:["🧠","ไม่พึ่งไพ่","รอดโดยไม่ใช้ไพ่"],boss:["👹","ผู้พิชิตบอส","ตอบถูก 2 ใน 3 ช่วงของบอส"],hero:["🏥","ผู้พิทักษ์โรงพยาบาล","จบเกมด้วย Rank S"],detective:["🧩","นักสืบดิจิทัล","Evidence Board ถูกครบ ไม่โดนหลอก"],secret:["🎭","ผู้รู้ความลับ","ทำภารกิจลับสำเร็จ"]};
+var RK={S:["Hero of the Hospital","ฮีโร่ผู้พิทักษ์โรงพยาบาล: ระบบแทบไม่สะดุด ผู้โจมตีถูกหยุดตั้งแต่ต้นทาง ไม่เหลือร่องรอยซ่อน และบอสถูกจัดการ","var(--g)","ฉันถอนตัว… โรงพยาบาลนี้แข็งเกินกว่าจะเจาะได้"],A:["Controlled Recovery","ฟื้นตัวอย่างมีวินัย: มีความเสียหายเล็กน้อย แต่ทีมควบคุมสถานการณ์และผ่านบอสได้","var(--g)","เกือบได้แล้วเชียว… ครั้งหน้าฉันจะกลับมา"],B:["Scarred but Standing","รอดแต่มีรอยแผล: ระบบกลับมาได้ แต่ต้องใช้เวลาฟื้นและทบทวนหลายจุด","var(--y)","ฉันทิ้งรอยเท้าไว้ เดี๋ยวค่อยมาใหม่"],C:["Pyrrhic Survival","รอดแบบเฉียดฉิว: โรงพยาบาลยังเปิดอยู่ แต่เสียหายหนักหรือไม่ผ่านบอส ต้องทบทวนแผนอย่างจริงจัง","var(--y)","พวกเขาแค่รอดเฉียดฉิว ฉันไม่ได้แพ้ขาด"],Z:["Silent Compromise","ผู้โจมตียังซ่อนอยู่: ดูเหมือนรอด แต่ประตูหลังที่ถูกฝากไว้ยังเงียบอยู่ในระบบ ครั้งหน้าอาจกลับมาโดยไม่มีสัญญาณเตือน","var(--y)","พวกเขาคิดว่าจบแล้ว แต่ฉันยังอยู่ในระบบ…"],D:["Total Blackout","ระบบล่มทั้งโรงพยาบาล: System Health หมดก่อนจะควบคุมเหตุการณ์ได้ บริการผู้ป่วยหยุดชะงัก","var(--r)","ทุกอย่างมืดสนิท… ฉันชนะแล้ว"],F:["Attacker Wins","ผู้โจมตีบรรลุเป้าหมาย: ห่วงโซ่การโจมตีเดินครบทุกขั้น","var(--r)","ภารกิจสำเร็จ เก็บของแล้วไปหาเป้าหมายใหม่"]};
+var GOOD=[[880,.1],[1320,.16]],BAD=[[180,.25,"sawtooth"],[130,.3,"sawtooth"]],ALM=[[700,.18,"square"],[480,.18,"square"],[700,.18,"square"]],CRD=[[620,.08],[820,.1]];
+var i,adv,log,hp,score,combo,mc,cards,usedN,sh,bk,evc,tl,TL,tm,t0,lock,ach,hid,hc,fz,fastN,hl,MC,snd=false,ac,ty,saved={},best=0,hud=document.getElementById("hud"),ch=document.getElementById("chain"),hs=document.getElementById("hs"),sg=document.getElementById("stage"),tst=document.getElementById("toast");
+var ECG="0,10 15,10 20,10 24,3 28,17 32,10 50,10 60,10 64,3 68,17 72,10 90,10 100,10 104,3 108,17 112,10 120,10";
+try{saved=JSON.parse(localStorage.getItem("ic_ach")||"{}");best=+localStorage.getItem("ic_best")||0}catch(e){}
+function save(){try{localStorage.setItem("ic_ach",JSON.stringify(saved));localStorage.setItem("ic_best",best)}catch(e){}}
+function cl(v){return Math.max(0,Math.min(100,v))}
+function stop(){clearInterval(tm)}
+function toast(t){tst.textContent=t;tst.classList.add("show");setTimeout(function(){tst.classList.remove("show")},2800)}
+function unlock(k){if(ach[k])return;ach[k]=1;var nw=!saved[k];saved[k]=1;save();toast((nw?"🏅 ปลดล็อกเหรียญ: ":"🏅 ได้เหรียญ: ")+AD[k][1])}
+function beep(a){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime;a.forEach(function(n,j){var o=ac.createOscillator(),g=ac.createGain(),s=t+j*.12;o.type=n[2]||"sine";o.frequency.value=n[0];g.gain.setValueAtTime(.06,s);g.gain.exponentialRampToValueAtTime(.001,s+n[1]);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+n[1]+.02)})}catch(e){}}
+function flash(c){var e=document.getElementById("fx");e.className="fx";void e.offsetWidth;e.className="fx "+c}
+function shake(){var c=sg.firstChild;if(c&&c.classList){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}var h=sg.querySelector("h2");if(h)h.classList.add("glitch")}
+function pop(t,c){var p=document.createElement("div");p.className="pop "+c;p.textContent=t;document.body.appendChild(p);setTimeout(function(){p.remove()},1300)}
+function term(t){var e=document.getElementById("tm");if(!e)return;clearInterval(ty);var n=0;e.innerHTML='<span id="tx"></span><span class="cur">▍</span>';var x=document.getElementById("tx");ty=setInterval(function(){n+=2;x.textContent=t.slice(0,n);if(n>=t.length)clearInterval(ty)},22)}
+function TERM(){return '<div class="term"><small>👁️ มุมมอง Hacker · ph4nt0m</small><div id="tm"></div></div>'}
+function addH(s){hid++;hc.push(s)}
+function cleanse(n){var m=Math.min(n,hid);hid-=m;hc.splice(0,m)}
+function hand(){return cards.reduce(function(a,b){return a+b},0)}
+function draw(){if(hand()>=5){toast("ไพ่เต็มมือ (5/5) จึงไม่ได้รับไพ่ใหม่");return}var q=Math.floor(Math.random()*6);cards[q]++;toast("🃏 ได้รับไพ่: "+CD[q][1]);beep(CRD)}
+function bar(){ch.innerHTML=K.map(function(k,j){return '<span class="'+(j<adv?"hit":"")+'">'+k+'</span>'}).join("");
+hs.textContent="สถานการณ์ "+Math.min(i+1,R.length)+"/"+R.length+" · ผู้โจมตี "+adv+"/6 · ⭐ "+score+" · 🔥 "+combo+" · 🧬 สัญญาณผิดปกติ: "+["สงบ","เล็กน้อย","น่าสงสัย","สูง","สูง"][fz]+" (ไม่แน่ใจ)";
+var f=document.getElementById("hf"),c=hp>60?"var(--g)":hp>30?"var(--y)":"var(--r)";f.style.width=hp+"%";f.style.background=c;document.getElementById("hv").textContent=hp+"%";
+var e=document.getElementById("ecg");e.style.color=c;e.style.setProperty("--bt",hp>60?"1.3s":hp>30?".8s":".45s");e.firstChild.setAttribute("points",hp<=0?"0,10 120,10":ECG);e.classList.toggle("flat",hp<=0);
+document.getElementById("cr").className="fx"+(hp>0&&hp<=30?" crit":"");
+document.getElementById("ms").textContent="🎭 ภารกิจลับ: “"+MC.t+"” (เฉลยตอนจบเกม)"}
+function tb(){var f=document.getElementById("tf");f.style.width=Math.min(100,tl/TL*100)+"%";f.style.background=tl/TL<.3?"var(--r)":"var(--b)";document.getElementById("tt").textContent=Math.ceil(tl)+" วิ"}
+function tick(){tl-=.1;if(tl<=0){tl=0;tb();pick(-1);return}tb()}
+var RO=R.slice();
+function sh_(a){a=a.slice();for(var j=a.length-1;j>0;j--){var m=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[m];a[m]=t}return a}
+function prep(){var reg=sh_([0,1,2,3,4,5]).map(function(q){return Object.assign({hk:HK[q]},RO[q])}),bs=BOSS.map(function(r,q){return Object.assign({hk:HKB[q]},r)}),les=Object.assign({hk:HK[6]},RO[6]);
+return reg.slice(0,4).concat([BD],reg.slice(4),bs,[les]).map(function(r){if(r.ev)return r;var idx=sh_([0,1,2]);return {x:r.x,hk:r.hk,p:r.p,g:r.g,h:r.h,d:r.d,e:r.e,r:r.r,o:idx.map(function(q){return r.o[q]}),n:idx.map(function(q){return r.n[q]}),b:idx.indexOf(r.b)}})}
+function start(){R=prep();i=0;adv=0;log=[];hp=100;score=0;combo=0;mc=0;cards=[0,0,0,0,0,0];sh_([0,1,2,3,4,5]).slice(0,4).forEach(function(q){cards[q]=1});usedN=0;sh=false;bk=0;evc=0;ach={};hid=0;hc=[];fz=0;fastN=0;hl=[];
+var pl=MS.filter(function(m){return !saved["m_"+m.id]});if(!pl.length)pl=MS;MC=pl[Math.floor(Math.random()*pl.length)];hud.hidden=false;round()}
+function cd(){var c=document.getElementById("cd");if(!c)return;
+c.innerHTML='<div class="phase" style="margin-top:12px">🃏 ไพ่คำสั่ง '+hand()+'/5 · ใช้แล้วหมดไป เลือกจังหวะให้ดี</div><div class="cards">'+(hand()?CD.map(function(x,j){if(cards[j]<1)return"";var d=lock||(j===2&&sh)||(j===3&&adv<1)||(j===4&&hp>=100);return '<button class="cdb'+(j===2&&sh?" on":"")+'" data-j="'+j+'"'+(d?" disabled":"")+'>'+x[0]+' '+x[1]+(j===2&&sh?" (พร้อมใช้)":"")+'</button>'}).join(""):'<span class="fine" style="margin:0">ไม่มีไพ่ในมือ</span>')+'</div>';
+[].forEach.call(c.querySelectorAll("button"),function(b){b.onclick=function(){use(+b.dataset.j)}})}
+function use(j){if(lock||cards[j]<1)return;var r=R[i],m="";
+if(j===0){var w=[].filter.call(document.getElementById("o").children,function(b,k){return k!==r.b&&!b.classList.contains("off")});if(w.length<2)return;var b=w[Math.floor(Math.random()*w.length)];b.classList.add("off");b.onclick=null;b.setAttribute("aria-disabled","true")}
+if(j===1){tl+=10;TL+=10;tb()}
+if(j===2)sh=true;
+if(j===3){adv=Math.max(0,adv-1);m="ถูกตัดการเชื่อมต่อ ต้องถอยกลับไปตั้งหลัก…";pop("🧯 ผู้โจมตีถอย 1 ขั้น","g");flash("heal")}
+if(j===4){hp=cl(hp+20);pop("+20 ✚","g");flash("heal")}
+if(j===5){var f=hid>0;cleanse(2);m=f?"ประตูหลังของฉัน… มีคนเจอบางส่วน!":"ไม่เจออะไรหรอก (หรือเปล่า?)";toast(f?"🔬 สแกนพบความผิดปกติและล้างให้แล้ว":"🔬 สแกนแล้ว ไม่พบสิ่งผิดปกติชัดเจน")}
+cards[j]--;usedN++;beep(CRD);bar();cd();if(m)term("ph4nt0m> "+m)}
+function intro(){stop();draw();bar();beep(ALM);flash("bad");sg.innerHTML='<div class="card boss"><div class="alarm" aria-hidden="true"></div><div class="phase blink">⚠ CODE BLUE · RANSOMWARE ALERT</div><h2>👹 Double Extortion Boss</h2>'+TERM()+'<p>ผู้โจมตีเปิดฉากใหญ่ ทั้งเข้ารหัสไฟล์ ขโมยข้อมูล และบีบให้จ่าย มี 3 ช่วง เวลาตัดสินใจเหลือ 15 วินาที คะแนน ×2 ตอบผิดเสีย System Health 25% (แต่ผู้โจมตีไม่เดินหน้าใน Kill Chain) ต้องตอบถูกอย่างน้อย 2 ใน 3 ช่วงจึงชนะบอส ทีมส่งไพ่คำสั่งให้เพิ่ม 1 ใบ (ถ้ามือยังไม่เต็ม)</p><button class="btn" id="bg">เข้าสู่ด่านบอส</button></div>';term("ph4nt0m> ถึงเวลาบีบพวกแกแล้ว…");var b=document.getElementById("bg");b.focus();b.onclick=round}
+function round(){var r=R[i],e=null;lock=false;if(r.ev){board();return}TL=r.x?15:20;
+if(!r.x&&i>=1&&i<=6&&evc<3&&(Math.random()<.45||(evc<2&&i>=5))){e=EV[Math.floor(Math.random()*EV.length)];evc++;TL+=e.t||0;hp=cl(hp+(e.h||0));if(e.c)draw()}
+if(hp<=0){end();return}
+fz=Math.max(0,Math.min(4,hid+Math.floor(Math.random()*3)-1));tl=TL;t0=Date.now();bar();
+sg.innerHTML='<div class="card'+(r.x?" boss":"")+'">'+TERM()+'<div class="phase">'+r.p+'</div>'+(e?'<div class="evt" role="status"><b>เหตุการณ์สุ่ม</b> '+e.m+'</div>':'')+'<h2>'+r.h+'</h2><p>'+r.d+'</p><div id="cd"></div><div class="ch" id="o"></div><div id="fb" aria-live="polite"></div></div>';
+term("ph4nt0m> "+r.hk[0]);cd();var o=document.getElementById("o");
+r.o.forEach(function(t,k){var b=document.createElement("button");b.className="c";b.textContent=t;b.onclick=function(){pick(k)};o.appendChild(b)});
+tb();stop();tm=setInterval(tick,100)}
+function nxt(over,last){if(over||last)end();else{i++;(R[i].x&&!R[i-1].x)?intro():round()}}
+function pick(k){if(lock)return;lock=true;stop();
+var r=R[i],o=document.getElementById("o"),ok=k===r.b,to=k<0,dmg=r.x?25:15,pts=0,m=1,hit=false,x="",h0=hid,el=(Date.now()-t0)/1000;
+[].forEach.call(o.children,function(b,j){b.onclick=null;b.style.cursor="default";if(j===r.b)b.classList.add("best");else if(j===k)b.classList.add("bad")});
+if(ok){combo++;if(combo>mc)mc=combo;m=1+.25*Math.min(combo-1,4);pts=Math.round((100+Math.ceil(tl)*5)*m*(r.x?2:1));score+=pts;if(r.x)bk++;
+x='+'+pts+' คะแนน'+(combo>1?' · คอมโบ ×'+m:'');
+if(combo%3===0){hp=cl(hp+5);x+=' · โบนัสคอมโบ ฟื้น System Health +5';pop("+5 ✚","g")}
+if(combo>=5)unlock("combo");if(el<=5)unlock("fast");if(el<=8)fastN++;
+if(tl/TL<.2)addH(r.h+" · ชนะแบบฉิวเฉียด เปิดช่องให้ผู้โจมตีทิ้งร่องรอย");
+flash("good");beep(GOOD);pop("+"+pts,"g")}
+else{combo=0;
+if(sh){sh=false;x='🛡️ โล่ทำงาน ไม่เสีย System Health'+(r.x?'':' และผู้โจมตีไม่เดินหน้า');addH(r.h+" · โล่กันความเสียหายที่มองเห็นได้ แต่ไม่ได้กันร่องรอยเงียบ");flash("heal");beep(CRD)}
+else{hit=true;hp=cl(hp-dmg);if(!r.x)adv++;x='System Health −'+dmg;if(r.x||adv>=4)addH(r.h+" · ตอบผิดหลังผู้โจมตีเข้าถึงระบบ จึงฝากประตูหลังไว้");flash("bad");beep(BAD);shake();pop("−"+dmg,"r")}
+x+=' · คอมโบถูกรีเซ็ต'}
+var ln=ok?r.hk[1]:r.hk[2];if(hid>h0&&Math.random()<.6)ln+=" …และฉันก็ทิ้งอะไรบางอย่างไว้เงียบ ๆ";hl.push([r.h,ln]);term("ph4nt0m> "+ln);
+log.push([r.h,ok]);bar();cd();
+var over=adv>=6||hp<=0,last=i===R.length-1;
+var res=ok?"หยุดผู้โจมตีได้":to?"หมดเวลาตัดสินใจ":hit&&r.x?"บอสโจมตีสำเร็จ":hit?"ผู้โจมตีเดินหน้าอีกหนึ่งขั้น":"พลาด แต่โล่ป้องกันไว้";
+document.getElementById("fb").innerHTML='<div class="fb"><span class="res '+(ok?"up":"dn")+'">'+res+'</span> — '+(to?"ไม่ได้เลือกคำตอบทันเวลา ถือว่าตอบผิด":r.n[k])+'<div class="ev">'+x+'</div><div class="ev"><span class="chip '+G[r.g][0]+'">'+G[r.g][1]+'</span>'+r.e+'<br>แหล่ง: '+r.r.map(function(y){return '<a href="'+y[1]+'" target="_blank" rel="noopener">'+y[0]+'</a>'}).join(" · ")+'</div><button class="btn" id="nx">'+(over||last?"ดูผลสรุป":"สถานการณ์ถัดไป")+'</button></div>';
+var nx=document.getElementById("nx");nx.focus();nx.onclick=function(){nxt(over,last)}}
+function board(){stop();var r=R[i],its=sh_(r.it),op=sh_(r.o.map(function(t,q){return [t,q===r.b]})),pin={},pn=0,sel=-1;
+tl=TL=1;document.getElementById("tt").textContent="ไม่จำกัดเวลา";document.getElementById("tf").style.width="100%";fz=Math.max(0,Math.min(4,hid+Math.floor(Math.random()*3)-1));bar();
+sg.innerHTML='<div class="card board">'+TERM()+'<div class="phase">'+r.p+'</div><h2>'+r.h+'</h2><p>ระบบแจ้งเตือนพบสัญญาณหลายอย่าง แต่ไม่ใช่ทุกอย่างคือการโจมตี คลิกเพื่อ <b>ปักหมุด</b> สิ่งที่คุณเห็นว่าเป็นร่องรอยการบุกรุกจริง (สูงสุด 4 ชิ้น) แล้วเลือกว่าผู้โจมตีไปถึงขั้นไหนของ Kill Chain ไม่จับเวลา แต่ปักหมุดสัญญาณหลอกจะเสียคะแนนและอาจพลาดร่องรอยซ่อน</p><div class="ebd" id="eb"></div><div class="phase" id="pc" style="margin-top:12px"></div><div class="ch" id="os"></div><div id="fb" aria-live="polite"></div><button class="btn" id="ok" disabled>ยืนยันข้อสรุป</button></div>';
+term("ph4nt0m> "+r.hk[0]);
+var eb=document.getElementById("eb"),os=document.getElementById("os"),okb=document.getElementById("ok"),pc=document.getElementById("pc");
+function up(){pc.textContent="📌 ปักหมุดแล้ว "+pn+"/4 · เลือกขั้นของผู้โจมตีด้านล่าง";okb.disabled=!(pn>=1&&sel>=0)}
+its.forEach(function(t,q){var b=document.createElement("button");b.className="ei";b.setAttribute("aria-pressed","false");b.innerHTML='<span class="pn">📌</span><span class="ic">'+t[0]+'</span><span>'+t[1]+'</span>';b.onclick=function(){if(pin[q]){pin[q]=0;pn--}else{if(pn>=4){toast("ปักหมุดได้สูงสุด 4 ชิ้น ต้องเลือกให้ดี");return}pin[q]=1;pn++}b.setAttribute("aria-pressed",pin[q]?"true":"false");beep(CRD);up()};eb.appendChild(b)});
+op.forEach(function(t,q){var b=document.createElement("button");b.className="c";b.textContent=t[0];b.onclick=function(){sel=q;[].forEach.call(os.children,function(c,z){c.classList.toggle("sel",z===q)});up()};os.appendChild(b)});up();
+okb.onclick=function(){lock=true;okb.remove();var rp=0,np=0;
+[].forEach.call(eb.children,function(b,q){b.onclick=null;var rel=its[q][2],pd=pin[q];if(pd&&rel){rp++;b.classList.add("ok")}else if(pd){np++;b.classList.add("no")}else if(rel)b.classList.add("miss");else b.classList.add("dim")});
+[].forEach.call(os.children,function(b,q){b.onclick=null;if(op[q][1])b.classList.add("best");else if(q===sel)b.classList.add("bad")});
+var sok=op[sel][1],pts=Math.max(0,rp*60-np*30)+(sok?150:0),good=rp>=3&&np<=1&&sok,cm="";score+=pts;
+if(rp===4&&np===0){cleanse(2);cm=" · วิเคราะห์ได้แม่นยำ ล้างร่องรอยซ่อนได้มาก"}else if(rp>=3&&np<=1){cleanse(1);cm=" · พบร่องรอยหลัก ล้างร่องรอยซ่อนได้บางส่วน"}
+if(np>=2){addH("Evidence Board · ปักหมุดสัญญาณหลอก ทำให้พลาดร่องรอยจริง");cm+=" · ถูกสัญญาณหลอกชักจูง"}
+if(!sok){hp=cl(hp-10);cm+=" · สรุปขั้นผิด System Health −10"}
+if(rp===4&&np===0&&sok)unlock("detective");
+if(good){combo++;if(combo>mc)mc=combo}else combo=0;
+log.push([r.h,good]);var ln=good?r.hk[1]:r.hk[2];hl.push([r.h,ln]);term("ph4nt0m> "+ln);
+flash(good?"good":"bad");beep(good?GOOD:BAD);pop("+"+pts,good?"g":"r");bar();
+var over=adv>=6||hp<=0;
+document.getElementById("fb").innerHTML='<div class="fb"><span class="res '+(good?"up":"dn")+'">'+(good?"วิเคราะห์ได้ดี":"ยังวิเคราะห์ไม่ครบ")+'</span> — ปักถูก '+rp+'/4 ชิ้น · สัญญาณหลอก '+np+' ชิ้น · '+(sok?"สรุปขั้นถูกต้อง":"สรุปขั้นผิด")+'<div class="ev">+'+pts+' คะแนน'+cm+'</div><div class="ev">เขียว = ร่องรอยจริงที่ปักถูก · แดง = สัญญาณหลอกที่ปักผิด · เส้นประ = ร่องรอยจริงที่พลาด<br>'+r.e+'<br>แหล่ง: '+r.r.map(function(y){return '<a href="'+y[1]+'" target="_blank" rel="noopener">'+y[0]+'</a>'}).join(" · ")+'</div><button class="btn" id="nx">สถานการณ์ถัดไป</button></div>';
+var nx=document.getElementById("nx");nx.focus();nx.onclick=function(){nxt(over,false)}}}
+function end(){stop();if(adv>=6||hp<=0)fin(true);else scan()}
+function scan(){document.getElementById("tt").textContent="—";
+sg.innerHTML='<div class="card scan"><div class="phase">🧬 Final Forensic Scan</div><h2>ดูเหมือนจบแล้ว… แต่แน่ใจหรือยัง?</h2><p>ผู้โจมตีอาจทิ้งประตูหลังไว้เงียบ ๆ ระหว่างเกม กำลังสแกนทั้งเครือข่ายเพื่อหาร่องรอยที่ซ่อนอยู่</p><div class="bar lg"><i id="sf" class="stripe" style="width:0"></i></div><div id="sr" aria-live="polite"></div></div>';
+var p=0,t=setInterval(function(){p+=4;document.getElementById("sf").style.width=p+"%";if(p%20===0)beep(CRD);if(p>=100){clearInterval(t);
+var s=document.getElementById("sr");flash(hid?"bad":"good");beep(hid?BAD:GOOD);
+s.innerHTML=hid?'<div class="fb"><span class="res dn">⚠ พบร่องรอยซ่อน '+hid+' จุด</span> — หัก System Health ขั้นสุดท้าย 5% และคะแนน 50 ต่อจุด<ul class="rv">'+hc.map(function(c){return '<li><span class="dn">•</span><span>'+c+'</span></li>'}).join("")+'</ul><button class="btn" id="fn">ดูผลสรุป</button></div>':'<div class="fb"><span class="res up">✅ ไม่พบร่องรอยซ่อนเหลืออยู่</span> — ระบบสะอาดจริง<button class="btn" id="fn">ดูผลสรุป</button></div>';
+var f=document.getElementById("fn");f.focus();f.onclick=function(){fin(false)}}},100)}
+function fin(sk){stop();document.getElementById("fx").className="fx";
+var ok=log.filter(function(x){return x[1]}).length,lost=adv>=6||hp<=0,bo=bk>=2,fh=sk?hp:cl(hp-5*hid),rank;
+if(adv>=6)rank="F";else if(hp<=0)rank="D";else if(fh>=80&&adv===0&&bo&&hid===0)rank="S";else if(fh>=60&&adv<=1&&bo&&hid<=1)rank="A";else if(fh>=40&&bo&&hid<=2)rank="B";else rank="C";
+var key=(!lost&&hid>=3)?"Z":rank,md=!lost&&MC.f();
+if(!lost){score=Math.max(0,score+hand()*50-hid*50);if(adv===0)unlock("clean");if(usedN===0)unlock("nocard");if(bo)unlock("boss");if(rank==="S")unlock("hero")}
+if(md){score+=300;saved["m_"+MC.id]=1;unlock("secret")}
+if(score>best)best=score;save();
+var E=RK[key],mdn=MS.filter(function(m){return saved["m_"+m.id]}).length;
+var imp=adv===0?'<p style="margin-top:12px">ไม่มีขั้นใดของการโจมตีสำเร็จ จึงไม่มีความเสียหายที่มองเห็นจากการโจมตีครั้งนี้</p>':'<div class="imp"><b>สิ่งที่เกิดขึ้นตามขั้นที่ผู้โจมตีผ่านไปแล้ว</b>'+S.slice(0,adv).map(function(s,j){return '<div class="st'+(j===adv-1?" cur":"")+'"><b>'+(j+1)+'. '+K[j]+(j===adv-1?" (ขั้นที่ไปถึง)":"")+'</b><br>'+s[0]+'<div class="ev">ที่มา: '+(s[1]?'<a href="'+s[1]+'" target="_blank" rel="noopener">'+s[2]+'</a>':s[2])+'</div></div>'}).join("")+'</div>';
+var st=[["คะแนนรวม",score],["คะแนนสูงสุดในเครื่องนี้",best],["ตอบถูก",ok+"/"+log.length],["คอมโบสูงสุด",mc],["System Health"+(sk?"":" (หลังสแกน)"),fh+"%"],["ร่องรอยซ่อน",sk?"ไม่ได้สแกน":hid+" จุด"],["ด่านบอส",bk>0||log.length>7?(bo?"ชนะ ("+bk+"/3)":"แพ้ ("+bk+"/3)"):"ไม่ถึงด่านบอส"],["ไพ่ที่ใช้",usedN]];
+var mh='<div class="evt" style="border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--surf))">🎭 <b>ภารกิจลับ: “'+MC.t+'”</b> — '+MC.d+'<br>'+(lost?"ต้องรอดจนจบเกมจึงนับว่าสำเร็จ":md?"✅ สำเร็จ +300 คะแนน":"❌ ยังไม่สำเร็จ ลองเล่นอีกครั้งเพื่อรับภารกิจใหม่")+' · ทำสำเร็จแล้ว '+mdn+'/'+MS.length+' ภารกิจ</div>';
+var hk='<div class="term" style="margin-top:14px"><small>👁️ บันทึกของผู้โจมตี ph4nt0m</small>'+hl.map(function(h){return '<div>&gt; ['+h[0]+'] '+h[1]+'</div>'}).join("")+'<div>&gt; '+E[3]+'</div></div>';
+sg.innerHTML='<div class="card"><div class="phase">ผลสรุป · Ending</div><div class="rk" style="color:'+E[2]+'">'+(key==="Z"?"C*":rank)+'</div><h2>'+E[0]+'</h2><p>'+E[1]+'</p><div class="stats">'+st.map(function(s){return '<div>'+s[0]+'<b>'+s[1]+'</b></div>'}).join("")+'</div>'+mh+hk+'<b style="display:block;margin-top:14px">เหรียญความสำเร็จ</b><div class="meds">'+Object.keys(AD).map(function(a){return '<div class="md'+(saved[a]?" on":"")+'"><span>'+AD[a][0]+'</span><b>'+AD[a][1]+(ach[a]?" ✨":"")+'</b>'+AD[a][2]+'</div>'}).join("")+'</div>'+imp+'<ul class="rv">'+log.map(function(x){return '<li><span class="'+(x[1]?"up":"dn")+'">'+(x[1]?"✓":"✗")+'</span><span>'+x[0]+'</span></li>'}).join("")+'</ul><button class="btn" id="rs">เล่นอีกครั้ง</button><p class="fine">กติกาเกม (ผิดหนึ่งครั้ง = ผู้โจมตีเดินหน้าหนึ่งขั้น) เป็นการประยุกต์แนวคิดของ Hutchins et al. ที่ว่าตัดห่วงโซ่ได้ด้วยมาตรการเดียว ไม่ใช่ตัวเลขจากงานวิจัย ส่วน System Health คะแนน คอมโบ ไพ่คำสั่ง เหตุการณ์สุ่ม มุมมอง Hacker (ph4nt0m เป็นตัวละครสมมติ) Silent Damage ภารกิจลับ ด่านบอส และ Rank เป็นกลไกเกมที่ออกแบบเพื่อความสนุก ไม่ใช่ข้อมูลวัดผลจริง สถานการณ์และหลักฐานใน Evidence Board เป็นตัวอย่างสมมติ แต่เฉลยทุกข้ออ้างอิงจากแหล่งที่ลิงก์ไว้ (เฉลยด่านบอสเป็นหลักการจากกรอบและรายงาน ไม่ใช่ผลการทดลอง) ผลวิจัยอาจต่างกันตามบริบทองค์กร คำอธิบายผลของแต่ละขั้นเป็นการอธิบายตามนิยามของ Kill Chain ไม่ใช่การวัดความเสียหายจริง ยกเว้นขั้นสุดท้ายที่ใช้ข้อมูลจริงของกรณี WannaCry</p></div>';
+document.getElementById("rs").onclick=start}
+document.getElementById("sn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";if(snd)beep(CRD)};
+sg.innerHTML='<div class="card"><div class="phase">พร้อมหรือยัง?</div><h2>11 สถานการณ์ รวม Evidence Board และด่านบอส</h2><p>เฉลยทุกข้อมาจากงานวิจัยหรือรายงานที่ลิงก์ไว้ และบอกระดับหลักฐานตามจริง ลำดับคำถามและตัวเลือกจะสลับใหม่ทุกครั้งที่เล่น</p><ul class="rv"><li>🏥 <span><b>System Health</b> เริ่ม 100% ตอบผิดเสีย 15% (บอส 25%) หมดเมื่อไรเกมจบ มีจอ ECG แสดงชีพจรระบบ</span></li><li>⏱ <span><b>นับถอยหลัง</b> 20 วินาทีต่อข้อ (บอส 15) หมดเวลาถือว่าตอบผิด</span></li><li>🃏 <span><b>ไพ่คำสั่ง</b> ถือได้สูงสุด 5 ใบ ใช้แล้วหมด มี 6 แบบ เริ่มเกมได้ 4 ใบแบบสุ่ม</span></li><li>👁️ <span><b>มุมมอง Hacker</b> ฟังความคิดของ ph4nt0m ที่ตอบสนองทุกการตัดสินใจของคุณ</span></li><li>🧬 <span><b>Silent Damage</b> ความเสียหายแฝงที่มองไม่เห็น เฉลยตอน Forensic Scan ท้ายเกม</span></li><li>🎭 <span><b>ภารกิจลับ</b> สุ่มทุกรอบ รู้แค่ชื่อ เฉลยตอนจบ</span></li><li>🧩 <span><b>Evidence Board</b> ปักหมุดหลักฐานจริง คัดสัญญาณหลอกออก แล้ววิเคราะห์เอง</span></li><li>🔥 <span><b>คอมโบ · เหตุการณ์สุ่ม · ด่านบอส · เหรียญ 8 อัน · จบเกม 7 แบบ</b></span></li></ul><button class="btn" id="go">เริ่มเกม</button></div>';
+document.getElementById("go").onclick=start;
+})();
+</script>
+</body>
+</html>
